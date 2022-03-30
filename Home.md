@@ -1,3 +1,5 @@
+# VxWorks Concurrency Library
+
 `vwpp` is a C++ library that wraps the low-level VxWorks IPC primitives into a more useful and safe form. This library relieves the programmer from keeping track of resource management details, instead letting the compiler handle them. This library meets the strong exception guarantee[^1] and is exception-safe.
 
 To use the library, your source code needs to include `vwpp.h`. No references from the VxWorks' headers are used, so if this library meets your needs, you don't have to include any VxWorks headers. Your startup script needs to load `vwpp.out` from the proper BSP and version directory before any module that uses the library is loaded (or, you can link with the static library so nothing has to be pre-loaded.)
