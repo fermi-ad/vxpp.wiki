@@ -4,7 +4,7 @@ To use the library, your source code needs to include `vwpp.h`. No references fr
 
 The library encapsulates the following primitives:
 
-* [[Vwpp Mutexes|Mutexes and Counting Semaphores]]
+* [[Mutexes and Counting Semaphores|Mutexes]]
 * [[Lock Objects]]
 * [[Events]]
 * [[Condition Variables]]
