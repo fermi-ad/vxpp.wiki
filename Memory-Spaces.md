@@ -1,5 +1,7 @@
 This module provides a concurrent-safe interface to VxWorks memory spaces. It also range-checks the code _at compile time_ to make sure you're not accessing hardware beyond its address range. And lastly, it generates code that is as efficient as hand-written assembly.
 
+Rich Neswold gave a talk about this API using these [slides](files/Cpp_VME_Class.pdf "VME::Memory Presentation").
+
 NOTE: Starting with v2.7,  a nested, version namespace was introduced to enforce matching APIs when building and deploying. In the following code examples, the namespace is referred to as "VWPP". This translates to `vwpp` for pre-2.7 libraries and to `vwpp::v2_7` for v2.7.
 
 # VME Memory Class
