@@ -383,7 +383,7 @@ As an example, suppose we have hardware with a status register (offset 0) indica
 ```
 
 - (line 6) This loop continues while a status bit indicates there's data in the FIFO. If there isn't any, then the loop stops.
-- (line 7) This reads the oldest item in the FIFO. Unfortunately, there's only a few instructions separating this access from the previous test. The PowerPC is allowed to pre-fetch reads from memory if the memory system isn't being used by earlier instructions in the queue. This means there's a tiny chance that the status register indicated no items were in the FIFO yet, when the instruction prefetch reached this line, there were items. This would appear as the FIFO dropping data once in a great while.
+- (line 7) This reads the oldest item in the FIFO. Due to optimizations, there's only a few instructions separating this access from the previous test. The PowerPC is allowed to pre-fetch reads from memory if the memory system isn't being used by earlier instructions in the queue. This means there's a tiny chance that the status register indicated no items were in the FIFO yet, when the instruction prefetch reached this line, there were items. This would appear as the FIFO dropping data once in a great while.
 
 The solution is to mark the FIFO register as `DestructiveRead`. This makes the template generate code that forces the processor to complete all previous pending read and writes and preloaded instructions before continuing. In this example, it'll continue only if the `while-loop`'s condition indicated there was something in the FIFO.
 
