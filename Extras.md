@@ -6,6 +6,8 @@ NOTE: Starting with v2.7, we introduced a nested, version namespace to enforce m
 
 ---
 
+### Constructor
+
 ```c++
 VWPP::Uncopyable()
 ```
@@ -13,6 +15,8 @@ VWPP::Uncopyable()
 Many of the classes in this library derive from `Uncopyable` which renders a class unable to be copied in any way. It is recommended that you use private inheritance with this class.
 
 ---
+
+### Constructor
 
 ```c++
 VWPP::NoHeap()
@@ -34,6 +38,9 @@ This is a function that converts milliseconds to VxWorks OS ticks. The resulting
 
 ```c++
 LIKELY()
+```
+
+```c++
 UNLIKELY()
 ```
 
@@ -56,9 +63,9 @@ counter = (counter + 1) % 100;
 
 ---
 
-'''c++
+```c++
 VWPP::optimizer_barrier()
-`
+```
 
 The optimizer in the GNU compiler will interleave memory access operations to keep the processor's subsystems busy. This function creates a barrier for the optimizer so that it emits code to complete all reads and writes before the barrier and start new reads and writes after it. The `VME::Memory` class uses this function internally to make sure hardware accesses are done in the correct order. This function isn't much use unless you are doing very low-level hardware interaction.
 
@@ -68,7 +75,13 @@ The optimizer in the GNU compiler will interleave memory access operations to ke
 
 ```c++
 VXPP_MEMORY_SYNC
+```
+
+```c++
 VXPP_INSTRUCTION_SYNC
+```
+
+```c++
 VXPP_ALL_SYNC
 ```
 
@@ -76,7 +89,13 @@ VXPP_ALL_SYNC
 
 ```c++
 VWPP::memory_sync()
+```
+
+```c++
 VWPP::instruction_sync()
+```
+
+```c++
 VWPP::global_sync()
 ```
 
