@@ -73,7 +73,9 @@ This constructor should allow the newly created memory object to be a subset of 
 ```c++
 template <typename RegTrait>
 RegTrait::Type VME::Memory::get() const
+```
 
+```c++
 template <typename RegTrait>
 RegTrait::Type VME::Memory::get(LockType const&) const
 ```
@@ -85,7 +87,9 @@ Returns a value of type `RegTrait::Type` from memory. Use the `VME::Register` te
 ```c++
 template <typename RegTrait>
 RegTrait::Type VME::Memory::get_element(size_t idx) const
+```
 
+```c++
 template <typename RegTrait>
 RegTrait::Type VME::Memory::get_element(LockType const&, size_t idx) const
 ```
@@ -97,7 +101,9 @@ Returns a value of type `RegTrait::Type` from a register in an array. Use the `V
 ```c++
 template <typename RegTrait>
 void VME::Memory::set(RegTrait::Type const& v) const
+```
 
+```c++
 template <typename RegTrait>
 void VME::Memory::set(LockType const&, RegTrait::Type const& v) const
 ```
@@ -109,7 +115,9 @@ Sets the location in memory, specified by the register traits, to the value `v`.
 ```c++
 template <typename RegTrait>
 void VME::Memory::set_element(size_t idx, RegTrait::Type const& v) const
+```
 
+```c++
 template <typename RegTrait>
 void VME::Memory::set_element(LockType const&, size_t idx, RegTrait::Type const& v) const
 ```
@@ -121,7 +129,9 @@ Sets a register's value (of an array of registers) to the value `v`. Use the `VM
 ```c++
 template <typename RegTrait>
 void VME::Memory::set_field(RegTrait::Type const& mask, RegTrait::Type const& v) const
+```
 
+```c++
 template <typename RegTrait>
 void VME::Memory::set_field(LockType const&, RegTrait::Type const& mask, RegTrait::Type const& v) const
 ```
@@ -147,7 +157,9 @@ mem.set<Reg>(lock, (mem.get<regC>(lock) & ~0xcc) | (0xcc & 0x77));
 ```c++
 template <typename T>
 T VME::Memory::unsafe_get(size_t offset) const
+```
 
+```c++
 template <typename T>
 T VME::Memory::unsafe_get(LockType const&, size_t offset) const
 ```
@@ -159,7 +171,9 @@ Returns a value of type `T` from memory. If the memory bank requires locking, th
 ```c++
 template <typename T>
 void VME::Memory::unsafe_set(size_t offset, T const& v) const
+```
 
+```c++
 template <typename T>
 void VME::Memory::unsafe_set(LockType const&, size_t offset, T const& v) const
 ```
