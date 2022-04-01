@@ -6,25 +6,36 @@ NOTE: Starting with v2.7, we introduced a nested, version namespace to enforce m
 
 ---
 
-### `VWPP::Uncopyable`
+```c++
+VWPP::Uncopyable()
+```
 
 Many of the classes in this library derive from `Uncopyable` which renders a class unable to be copied in any way. It is recommended that you use private inheritance with this class.
 
 ---
 
-### `VWPP::NoHeap`
+```c++
+VWPP::NoHeap()
+```
 
 Classes derived from this class cannot be created on the heap. The library uses this to ensure mutexes and locks are only created globally, in function scope[^1] or inside an object (i.e. it lets the compiler manage the object's lifetime.) Creating mutexes and locks on the heap would break object lifetime semantics and would enable improper usage, resource leaks, deadlocks, etc. `NoHeap` constrains these objects to proper use. It is recommended that you use private inheritance with this class.
 
 ---
 
-### `VWPP::ms_to_tick(int)`
+```c++
+VWPP::ms_to_tick(int)
+```
 
 This is a function that converts milliseconds to VxWorks OS ticks. The resulting value can be passed to the various VxWorks functions that take a tick count. If `WAIT_FOREVER` is specified, `WAIT_FOREVER` is returned. A negative value results in 0 being returned. Any other value will get rounded to the nearest tick (based on the current tick rate returned from `sysClkRateGet()`.)
 
 ---
 
-### `LIKELY()`/`UNLIKELY()` macros
+### Macros
+
+```c++
+LIKELY()
+UNLIKELY()
+```
 
 Modern processors and compilers use "branch prediction" algorithms which try to guess the most chosen path to minimize the cost of branch instructions. Some processors allow their branch instructions to be annotated with the path that happens most often. These macros generate those annotations to allow the programmer to tell the compiler which branch is more likely.
 
@@ -45,21 +56,29 @@ counter = (counter + 1) % 100;
 
 ---
 
-### `VWPP::optimizer_barrier()`
+'''c++
+VWPP::optimizer_barrier()
+`
 
-The optimizer in the GNU compiler will interleave memory access operations to keep the processor's subsystems busy. This function create a barrier for the optimizer so that it emits code to complete all reads and writes before the barrier and start new reads and writes after it. The `VME::Memory` class uses this function internally to make sure hardware accesses are done in the correct order. This function isn't much use unless you are doing very low-level hardware interaction.
+The optimizer in the GNU compiler will interleave memory access operations to keep the processor's subsystems busy. This function creates a barrier for the optimizer so that it emits code to complete all reads and writes before the barrier and start new reads and writes after it. The `VME::Memory` class uses this function internally to make sure hardware accesses are done in the correct order. This function isn't much use unless you are doing very low-level hardware interaction.
 
 ---
 
-### `VXPP_MEMORY_SYNC` / `VXPP_INSTRUCTION_SYNC` / `VXPP_ALL_SYNC` macros
+### Macros
 
-`VXPP_ALL_SYNC` *ADDED IN v2.5*
+```c++
+VXPP_MEMORY_SYNC
+VXPP_INSTRUCTION_SYNC
+VXPP_ALL_SYNC
+```
 
-`VWPP::memory_sync()` *ADDED IN v2.7*
+### Functions *ADDED IN v2.7*
 
-`VWPP::instruction_sync()` *ADDED IN v2.7*
-
-`VWPP::global_sync()` *ADDED IN v2.7*
+```c++
+VWPP::memory_sync()
+VWPP::instruction_sync()
+VWPP::global_sync()
+```
 
 Modern processors use various techniques to greatly improve their execution speed. [Instruction pipelines](https://en.wikipedia.org/wiki/Instruction_pipelining) allow several instructions to be handled in parallel and [reordering memory accesses](https://en.wikipedia.org/wiki/Memory_ordering) helps keep the pipeline from stalling. In some cases, however, these optimizations can break an algorithm. Specifically, if a memory address maps to hardware registers, then reordering the access can place the hardware in an unknown state.
 
@@ -71,8 +90,6 @@ The `VXPP_INSTRUCTION_SYNC` macro and `instruction_sync()` function tell the CPU
 
 The `VXPP_ALL_SYNC` macro and `global_sync()` function prevent the CPU pipeline from doing loads/stores and instruction fetches until all previous activity is complete. This is the most expensive operation and shouldn't be used unless it's absolutely necessary. (For PowerPC, they emit the `sync` instruction.)
 
-*ADDED IN 2.6* -- These macros also prevent the compiler from optimizing code around the macros.
-
 It is interesting to note that C++11 introduced a portable way to express `VXPP_MEMORY_SYNC`:
 
 ```c++
@@ -83,9 +100,11 @@ As our compilers become more modern, we may deprecate `VXPP_MEMORY_SYNC`.
 
 ---
 
-### `VWPP::timeout_error(char const* msg = 0)`
+### Exception
 
-*ADDED IN 2.5*
+```c++
+VWPP::timeout_error(char const* msg = 0)
+```
 
 This exception class can be used to indicate there was a timeout. All functions in this library that take a timeout parameter will throw this exception if the timeout occurs. This class is derived from `std::runtime_error` so it can also be caught in a run-time, catch-all clause.
 

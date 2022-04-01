@@ -4,7 +4,11 @@ NOTE: Starting with v2.7, we introduced a nested, version namespace to enforce m
 
 ---
 
-### `VWPP::AbsPriority<unsigned>`
+### Constructor
+
+```c++
+VWPP::AbsPriority<unsigned>()
+```
 
 An `AbsPriority<>` object sets the priority of the current task during its lifetime. When the object is destroyed, the previous priority is restored. This class can be used to temporarily change the task's priority. For instance, to run some code at priority 100, you can do something like this:
 
@@ -22,10 +26,10 @@ An `AbsPriority<>` object sets the priority of the current task during its lifet
 
 ---
 
-### `VWPP::CountingSemaphore::Lock<VWPP::CountingSemaphore&>`
+### Constructor
 
 ```c++
-CountingSemaphore::Lock<sem>(int = WAIT_FOREVER);
+CountingSemaphore::Lock<sem>(int = WAIT_FOREVER)
 ```
 
 This locking class is nested in the CountingSemaphore classes' namespace. It is used to claim ownership of one count of a counting semaphore. The constructor takes an optional integer specifying the timeout value (in milliseconds). If a timeout occurs, a `VWPP::timeout_error` exception is thrown[^1]. If no timeout value is provided, the task will block until at least one count of the semaphore is available.
@@ -34,7 +38,11 @@ The template parameter, `sem`, specifies the only counting semaphore that this l
 
 ---
 
-### `VWPP::IntLock`
+### Constructor
+
+```c++
+VWPP::IntLock()
+```
 
 An `IntLock` object will block interrupts during its lifetime. Since this object wraps `intLock()`/`intUnlock()`, it also has the same properties of those functions. Specifically, VxWorks will re-enable interrupts when a task that disables interrupts becomes blocked. The interrupts are disabled when the task is unblocked.
 
@@ -44,10 +52,10 @@ All these constraints may seem limiting but they really aren't; keeping interrup
 
 ---
 
-### `VWPP::Mutex::Lock<VWPP::Mutex&>`
+### Constructor
 
 ```c++
-Mutex::Lock<mtx>(int = WAIT_FOREVER);
+Mutex::Lock<mtx>(int = WAIT_FOREVER)
 ```
 
 The purpose of the `Mutex::Lock<>` class is to claim ownership of a mutex for the duration of the lock's life. The constructor takes an optional integer specifying the timeout value (in milliseconds). If a timeout occurs, a `VWPP::timeout_error` exception is thrown[^1]. If no timeout value is provided, the task will block until the mutex is available.
@@ -58,16 +66,20 @@ If you want to prevent code that takes a reference to your lock from unlocking i
 
 ---
 
-### `VWPP::MinAbsPriority<unsigned Prio>`
+### Constructor
+
+```c++
+VWPP::MinAbsPriority<unsigned Prio>()
+```
 
 The `MinAbsPriority<>` object sets the priority of the current task to at least `Prio` during its lifetime. If the task is already at or higher than the request priority level, nothing happens. When the object is destroyed, the previous priority is restored.
 
 ---
 
-### `VWPP::Mutex::PMLock<class T, VWPP::Mutex T::*pmtx>`
+### Constructor
 
 ```c++
-Mutex::PMLock<>(T* obj, int = WAIT_FOREVER);
+Mutex::PMLock<>(T* obj, int = WAIT_FOREVER)
 ```
 
 `Mutex::PMLock<>` is a form of lock similar to `Mutex::Lock<>` except it manages acquisition of mutexes contained in an object. The first parameter of the lock's constructor is a pointer to the object. In most cases, the programmer will specify `this`. The second parameter is an optional integer specifying the timeout value (in milliseconds). If a timeout occurs, a `VWPP::timeout_error` exception is thrown[^1]. If no timeout value is provided, the task will block until the mutex is available.
@@ -96,7 +108,11 @@ It's disappointing that there needs to be two, uniquely named templates to handl
 
 ---
 
-### `VWPP::ProtLock`
+### Constructor
+
+```c++
+VWPP::ProtLock()
+```
 
 The `ProtLock` object protects the task that created it from being deleted during the lifetime of the object. It is a wrapper around the VxWorks `taskSafe()`/`taskUnsafe()` functions. Use this lock around critical sections of code in which deleting the task would leave the system in an invalid state.
 
@@ -104,7 +120,11 @@ NOTE: Code executing with an active mutex lock is already safe from being delete
 
 ---
 
-### `VWPP::RelPriority<int>`
+### Constructor
+
+```c++
+VWPP::RelPriority<int>()
+```
 
 The `RelPriority<>` object makes a relative adjustment to the priority of the current task. For instance, to temporarily raise the priority of a task by 1, do the following:
 
@@ -122,16 +142,20 @@ The `RelPriority<>` object makes a relative adjustment to the priority of the cu
 
 ---
 
-### `VWPP::SchedLock`
+### Constructor
+
+```c++
+VWPP::SchedLock()
+```
 
 The `SchedLock` object disables task scheduling during its lifetime. This object is included for completeness and it could be useful. However, shutting off the scheduler is a very intrusive way to guarantee mutual exclusion. Mutexes and `IntLock` are much better alternatives. Use `SchedLocks` sparingly, if at all.
 
 ---
 
-### `VWPP::Mutex::PMUnlock<class T, VWPP::Mutex T::*pmtx>`
+### Constructor
 
 ```c++
-Mutex::PMUnlock<>(T* obj, Mutex::PMLock<T, pmtx>& lock);
+Mutex::PMUnlock<>(T* obj, Mutex::PMLock<T, pmtx>& lock)
 ```
 
 NOTE: This class should never be used in normal code. Always look for a better solution than using this class.
@@ -142,10 +166,10 @@ The first template parameter, `T`, specifies the class of the target object. The
 
 ---
 
-### `VWPP::Mutex::Unlock<VWPP::Mutex&>`
+### Constructor
 
 ```c++
-Mutex::Unlock<mtx>(Mutex::Lock<mtx>& lock);
+Mutex::Unlock<mtx>(Mutex::Lock<mtx>& lock)
 ```
 
 NOTE: This class should never be used in normal code. Always look for a better solution than using this class.

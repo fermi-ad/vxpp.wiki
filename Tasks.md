@@ -24,7 +24,9 @@ NOTE: Starting with v2.7, we introduced a nested, version namespace to enforce m
 
 ## `VWPP::Task` API
 
-### `VWPP::Task`
+---
+
+### Constructor
 
 ```c++
 VWPP::Task()
@@ -34,76 +36,56 @@ The constructor allows the Task object to initialize its state. To actually star
 
 ---
 
-### `VWPP::Task::delay`
-
 ```c++
-void VWPP::Task::delay(int ms) const;
+void VWPP::Task::delay(int ms) const
 ```
 
 Stops the task from running for the given number of milliseconds. This method can only be called from within the context of a derived class.
 
 ---
 
-### `VWPP::Task::isReady`
-
 ```c++
-bool VWPP::Task::isReady() const;
-```
-
-Returns true if the task is ready to be run. This method is called by another task to see if this task is ready.
-
----
-
-### `VWPP::Task::isSuspended`
-
-```c++
-bool VWPP::Task::isSuspended() const;
+bool VWPP::Task::isSuspended() const
 ```
 
 Returns true if the task is suspended. This method is only useful, naturally, when called by another task to see if the task is suspended.
 
 ---
 
-### `VWPP::Task::name`
-
 ```c++
-char const* VWPP::Task::name() const;
+char const* VWPP::Task::name() const
 ```
 
 Returns the given name of the task.
 
 ---
 
-### `VWPP::Task::priority`
-
 ```c++
-int VWPP::Task::priority() const;
+int VWPP::Task::priority() const
 ```
 
 This method returns the priority of the task.
 
 ---
 
-### `VWPP::Task::run(char const* name, uint8_t priority, int stackSize);`
+```c++
+VWPP::Task::run(char const* name, uint8_t priority, int stackSize)
+```
 
 Spawns a task with the provided `name`. The task runs with the given `priority`. Its stack is sized based upon the provided `stackSize`. If the task was successfully created, it will immediately start running its `taskEntry()` method. If the task couldn't be created, `std::runtime_error` is thrown. The `taskEntry()` method is run from within a `try-catch` block that catches all exceptions, preventing unhandled exceptions from terminating the task. If this outer `catch` block catches an exception, it suspends the task. Resuming the task will let it clean up gracefully.
 
 ---
 
-### `VWPP::Task::taskEntry`
-
 ```c++
-void VWPP::Task::taskEntry();
+void VWPP::Task::taskEntry()
 ```
 
 This method is overridden by derived classes to do the task's actual work. If this function returns, the task will exit.
 
 ---
 
-### `VWPP::Task::yieldCpu`
-
 ```c++
-void VWPP::Task::yieldCpu() const;
+void VWPP::Task::yieldCpu() const
 ```
 
 Lets any other runnable tasks at the same priority have CPU time. This method can only be called from within the context of a derived class.

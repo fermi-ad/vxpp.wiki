@@ -8,20 +8,18 @@ This API consists of two classes, `VWPP::CondVar<>` and `VWPP::PMCondVar<>`. `VW
 
 ---
 
-### `VWPP::CondVar<VWPP::Mutex&>`
+### Constructor
 
 ```c++
-CondVar<VWPP::Mutex&>();
+VWPP::CondVar<VWPP::Mutex&>()
 ```
 
 Creates an `CondVar<>` object associated with the mutex specified in the template argument. If the object can't be created, a `std::bad_alloc` exception will be thrown.
 
 ---
 
-### `VWPP::CondVar<VWPP::Mutex&>::wait`
-
 ```c++
-bool VWPP::CondVar<mtx>::wait(VWPP::Lock<mtx> const&, int = WAIT_FOREVER);
+bool VWPP::CondVar<mtx>::wait(VWPP::Lock<mtx> const&, int = WAIT_FOREVER)
 ```
 
 A task calling this method must provide a lock on the associated mutex. The task will release the mutex and block atomically. When another task signals the condition variable, the blocked task will regain ownership of the mutex before returning. The second parameter indicates a timeout, given in milliseconds. No parameter needs to be provided if the default -- wait forever -- is sufficient.
@@ -30,30 +28,26 @@ If the `wait()` timeout expires, the method returns `false`. If the task is awak
 
 ---
 
-### `VWPP::CondVar<VWPP::Mutex&>::signal`
-
 ```c++
-void VWPP::CondVar<mtx>::signal(VWPP::Lock<mtx> const&);
+void VWPP::CondVar<mtx>::signal(VWPP::Lock<mtx> const&)
 ```
 
 Wakes one task pending on the condition variable. If multiple tasks are pending, only the highest priority task runs. If no tasks are pending on the event when this method is called, the first task to wait for the event will not block. The only parameter is a lock on the mutex.
 
 ---
 
-### `VWPP::PMCondVar<class T, VWPP::Mutex T::*pmtx>`
+### Constructor
 
 ```c++
-PMCondVar<T, pmtx>();
+VWPP::PMCondVar<T, pmtx>()
 ```
 
 Creates an `PMCondVar<>` object associated with the mutex contained in class `T`. If the object can't be created, a `std::bad_alloc` exception will be thrown.
 
 ---
 
-### `VWPP::PMCondVar<class T, VWPP::Mutex T::*pmtx>::wait`
-
 ```c++
-bool VWPP::PMCondVar<T, pmtx>::wait(VWPP::PMLock<T, pmtx> const&, int = WAIT_FOREVER);
+bool VWPP::PMCondVar<T, pmtx>::wait(VWPP::PMLock<T, pmtx> const&, int = WAIT_FOREVER)
 ```
 
 A task calling this method must provide a lock on the associated mutex. The task will release the mutex and block atomically. When another task signals the condition variable, the blocked task will regain ownership of the mutex before returning. The second parameter indicates a timeout, given in milliseconds. No parameter needs to be provided if the default -- wait forever -- is sufficient.
@@ -62,10 +56,8 @@ If the `wait()` timeout expires, the method returns `false`. If the task is awak
 
 ---
 
-### `VWPP::PMCondVar<class T, VWPP::Mutex T::*pmtx>::signal`
-
 ```c++
-void VWPP::PMCondVar<T, pmtx>::signal(VWPP::PMLock<T, pmtx> const&);
+void VWPP::PMCondVar<T, pmtx>::signal(VWPP::PMLock<T, pmtx> const&)
 ```
 
 Wakes one task pending on the condition variable. If multiple tasks are pending, only the highest priority task runs. If no tasks are pending on the event when this method is called, the first task to wait for the event will not block. The only parameter is a lock on the mutex.
@@ -101,7 +93,7 @@ int pop()
 
     while (list.empty())
         cv.wait(lock);
-    
+
     int const tmp = list.front();
 
     list.pop_front();

@@ -6,10 +6,10 @@ This API consists of a C++ template class that wraps the message queue interface
 
 ---
 
-### `VWPP::Queue<>`
+### Constructor
 
 ```c++
-VWPP::Queue<class T, size_t nn>();
+VWPP::Queue<class T, size_t nn>()
 ```
 
 Creates a queue that contains `nn` slots of data of type `T`. For instance, the following example creates a queue with space for 100 integers:
@@ -44,10 +44,8 @@ void useQueue(IntQueue const&);
 
 ---
 
-### `VWPP::Queue<>::pop_front`
-
 ```c++
-bool VWPP::Queue<>::pop_front(T& t, int tmo = WAIT_FOREVER);
+bool VWPP::Queue<>::pop_front(T& t, int tmo = WAIT_FOREVER)
 ```
 
 Pulls the next value from the queue and stores it in `t`. If the message queue is empty the calling task will block. This function returns `true` if it successfully pulls a value from the queue. It returns `false` if it times out. This method can also throw a `std::logic_error` due to programming errors.
@@ -56,10 +54,8 @@ This function cannot be called from an interrupt routine.
 
 ---
 
-### `VWPP::Queue<>::push_back`
-
 ```c++
-bool VWPP::Queue<>::push_back(T const& t, int tmo = WAIT_FOREVER);
+bool VWPP::Queue<>::push_back(T const& t, int tmo = WAIT_FOREVER)
 ```
 
 Puts the value `t` at the end of the queue. If the message queue is already full, the calling task will block. This function returns `true` if it successfully places the value in the queue. It returns `false` if it times out. This method can also throw a `std::logic_error` due to programming errors.
@@ -68,10 +64,8 @@ This function cannot be called from an interrupt routine.
 
 ---
 
-### `VWPP::Queue<>::push_front`
-
 ```c++
-bool VWPP::Queue<>::push_front(T const& t, int tmo = WAIT_FOREVER);
+bool VWPP::Queue<>::push_front(T const& t, int tmo = WAIT_FOREVER)
 ```
 
 Puts the value `t` at the front of the queue. If the message queue is already full, the calling task will block. This function returns `true` if it successfully places the value in the queue. It returns `false` if it times out. This method can also throw a `std::logic_error` due to programming errors.
@@ -80,10 +74,8 @@ This function cannot be called from an interrupt routine.
 
 ---
 
-### `VWPP::Queue<>::total`
-
 ```c++
-size_t VWPP::Queue<>::total() const;
+size_t VWPP::Queue<>::total() const
 ```
 
 Returns the number of entries in the queue.

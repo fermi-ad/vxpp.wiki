@@ -4,20 +4,28 @@ The `vwpp` library supports an experimental[^1] API which ties a variable to a s
 
 ---
 
-### `vwpp::MVar<class T, vwpp::Mutex& mtx>()`
-### `vwpp::MVar<class T, vwpp::Mutex& mtx>(T const&)`
+### Constructor
+
+```c++
+vwpp::MVar<class T, vwpp::Mutex& mtx>()
+vwpp::MVar<class T, vwpp::Mutex& mtx>(T const&)
+```
 
 Creates a variable of type `T` which requires mutex `mtx` to be held before the variable can be read or written. Both the default constructor and the copy constructor are defined.
 
 ---
 
-### `vwpp::MVar<T, mtx>.operator(Mutex::Lock<mtx>&) const` (read accessor)
+```c++
+vwpp::MVar<T, mtx>.operator(Mutex::Lock<mtx>&) const
+```
 
 Returns the value of the variable.
 
 ---
 
-### `vwpp::MVar<T, mtx>.operator(Mutex::Lock<mtx>&, T const&)` (write accessor)
+```c++
+vwpp::MVar<T, mtx>.operator(Mutex::Lock<mtx>&, T const&)
+```
 
 Sets the variable to the new value.
 

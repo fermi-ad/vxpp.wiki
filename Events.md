@@ -8,21 +8,19 @@ This API consists of a templated class, `VWPP::Event<>`.
 
 ---
 
-### `VWPP::Event<>`
+### Constructor
 
 ```c++
-Event<>();
+VWPP::Event<>()
 ```
 
 Creates an `Event` object. If the object can't be created, a `std::bad_alloc` exception will be thrown.
 
 ---
 
-### `VWPP::Event<>::wait`
-
 ```c++
-bool VWPP::Event<VWPP::TaskSignal>::wait(int = WAIT_FOREVER);
-bool VWPP::Event<VWPP::IntSignal>::wait(IntLock&, int = WAIT_FOREVER);
+bool VWPP::Event<VWPP::TaskSignal>::wait(int = WAIT_FOREVER)
+bool VWPP::Event<VWPP::IntSignal>::wait(IntLock&, int = WAIT_FOREVER)
 ```
 
 A task calling this method will go into a PENDING state until the event gets signaled by another task or interrupt routine. The parameter indicates a timeout, given in milliseconds. No parameter needs to be provided if the default -- wait forever -- is sufficient.
@@ -31,8 +29,6 @@ If the `wait()` timeout expires, the method returns `false`. If the task is awak
 
 ---
 
-### `VWPP::Event<>::wakeOne`
-
 ```c++
 void VWPP::Event<>::wakeOne()
 ```
@@ -40,8 +36,6 @@ void VWPP::Event<>::wakeOne()
 Wakes one task pending on the event. If multiple tasks are pending, only the highest priority task runs. If no tasks are pending on the event when this method is called, the first task to wait for the event will not block. If you do not want this behavior, then use `wakeAll()`. Interrupt routines should only call `VWPP::Event<VWPP::IntSignal>::wakeOne()`.
 
 ---
-
-### `VWPP::Event<>::wakeAll`
 
 ```c++
 void VWPP::Event<>::wakeAll()

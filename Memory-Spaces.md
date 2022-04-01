@@ -10,11 +10,13 @@ This section covers the API for the class that handles VME memory spaces. This t
 
 ## `VME::Memory` API
 
-### `VME::Memory<> constructor`
+----
+
+### Constructor
 
 ```c++
 template <VME::AddressSpace tag, VME::DataAccess DA, size_t size, typename LockType>
-class VME::Memory(uint32_t offset);
+class VME::Memory(uint32_t offset)
 ```
 
 Creates an object that manages a range of VME memory space. The constructor parameter, `offset`, defines the hardware's base offset in the memory space. The first template parameter, `tag`, specifies which type of VME memory is to be accessed: `VWPP::VME::A16`, `VWPP::VME::A24`, or `VWPP::VME::A32`. The `DA` parameter specifies which data widths can be accessed atomically. The value are `VME::D8`, `VME::D16`, `VME::D8_D16`, `VME::D32`, `VME::D8_D32`, `VME::D16_D32`, or `VME::D8_D16_D32`. The template parameter `size` defines how much address space is managed by the object. The compiler will guarantee, at compile time, no accesses will be made outside of this space. The last template parameter, `LockType`, is the type of lock that needs to be provided when accessing hardware.
@@ -23,12 +25,12 @@ A partially specialized version of the template is provided: if `LockType` is `v
 
 ----
 
-### `VME::Memory<> copy constructor`
+### Copy Constructor
 
 ```c++
 template <VME::AddressSpace tag, VME::DataAccess DA, size_t size, typename LockType>
 template <typename NewLockType>
-class VME::Memory(Memory<tag, DA, size, NewLockType> const& o);
+class VME::Memory(Memory<tag, DA, size, NewLockType> const& o)
 ```
 
 The default copy constructor is not available (memory spaces should be passed by reference.) But there are rare situations in which it's useful to use a different lock for a memory space. This templated copy constructor allows you to make a copy of the memory space object, but use a different lock. For instance, a driver that has nested objects may find it difficult to pass the lock object through the constructors. Since constructors are single-threaded, it's safe to ignore serialization primitives. This template can be used to convert a memory space to have a `void` lock type. *This feature should be used sparingly since it can break atomicity or even cause deadlocks if different mutexes are being used to serialize access.* It might be better to specify a `VWPP::IntLock` so that interrupts are off while the hardware is initialized.
@@ -37,20 +39,20 @@ Take this example:
 
 ```c++
  1 using namespace VWPP;
- 2 
+ 2
  3 template <typename LockType>
  4 class Card : private Uncopyable {
  5     typedef typename VME::Memory<VME::A16, VME::D8_D16, 32, LockType> HW;
- 6 
+ 6
  7     HW hw;
- 8 
+ 8
  9  public:
 10     Card(uint32_t offset) : hw(offset)
 11     {
 12         typedef typename VME::Memory<VME::A16, VME::D8_D16, 32, void> Init_HW;
-13 
+13
 14         Init_HW ihw(hw);
-15 
+15
 16         // Use ihw
 17     }
 18 };
@@ -68,75 +70,60 @@ This constructor should allow the newly created memory object to be a subset of 
 
 ----
 
-### `template <typename RegTrait> RegTrait::Type VME::Memory::get() const;`
-### `template <typename RegTrait> RegTrait::Type VME::Memory::get(LockType const&) const;`
-
 ```c++
 template <typename RegTrait>
-RegTrait::Type VME::Memory::get() const;
+RegTrait::Type VME::Memory::get() const
 
 template <typename RegTrait>
-RegTrait::Type VME::Memory::get(LockType const&) const;
+RegTrait::Type VME::Memory::get(LockType const&) const
 ```
 
 Returns a value of type `RegTrait::Type` from memory. Use the `VME::Register` template to define a register's traits. If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. Use of this method lets the compiler -- at compile time -- verify the entire access is within the memory space, the memory supports the data width, and whether reading is allowed.
 
 ----
 
-### `template <typename RegTrait> RegTrait::Type VME::Memory::get_element(size_t) const;`
-### `template <typename RegTrait> RegTrait::Type VME::Memory::get_element(LockType const&, size_t) const;`
-
 ```c++
 template <typename RegTrait>
-RegTrait::Type VME::Memory::get_element(size_t idx) const;
+RegTrait::Type VME::Memory::get_element(size_t idx) const
 
 template <typename RegTrait>
-RegTrait::Type VME::Memory::get_element(LockType const&, size_t idx) const;
+RegTrait::Type VME::Memory::get_element(LockType const&, size_t idx) const
 ```
 
 Returns a value of type `RegTrait::Type` from a register in an array. Use the `VME::Register` template to define a register's traits (which at the very least must have a type in the form `T[N]`.) If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. Use of this method lets the compiler -- at compile time -- verify the memory supports the data width, and whether reading is allowed.
 
 ----
 
-### `template <typename RegTrait> void VME::Memory::set(RegTrait::Type const&) const;`
-### `template <typename RegTrait> void VME::Memory::set(LockType const&, RegTrait::Type const&) const;`
-
 ```c++
 template <typename RegTrait>
-void VME::Memory::set(RegTrait::Type const& v) const;
+void VME::Memory::set(RegTrait::Type const& v) const
 
 template <typename RegTrait>
-void VME::Memory::set(LockType const&, RegTrait::Type const& v) const;
+void VME::Memory::set(LockType const&, RegTrait::Type const& v) const
 ```
 
 Sets the location in memory, specified by the register traits, to the value `v`. Use the `VME::Register` template to define a register's traits. If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. Use of this method lets the compiler -- at compile time -- verify the entire access is within the memory space, the memory supports the data width, and whether writing is allowed.
 
 ----
 
-### `template <typename RegTrait> void VME::Memory::set_element(size_t, RegTrait::Type const&) const;`
-### `template <typename RegTrait> void VME::Memory::set_element(LockType const&, size_t, RegTrait::Type const&) const;`
-
 ```c++
 template <typename RegTrait>
-void VME::Memory::set_element(size_t idx, RegTrait::Type const& v) const;
+void VME::Memory::set_element(size_t idx, RegTrait::Type const& v) const
 
 template <typename RegTrait>
-void VME::Memory::set_element(LockType const&, size_t idx, RegTrait::Type const& v) const;
+void VME::Memory::set_element(LockType const&, size_t idx, RegTrait::Type const& v) const
 ```
 
 Sets a register's value (of an array of registers) to the value `v`. Use the `VME::Register` template to define a register's traits. If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. Use of this method lets the compiler -- at compile time -- verify the memory supports the data width, and whether writing is allowed.
 
 ----
 
-### `template <typename RegTrait> void VME::Memory::set_field(RegTrait::Type const&, RegTrait::Type const&) const;`
-### `template <typename RegTrait> void VME::Memory::set_field(LockType const&, RegTrait::Type const&, RegTrait::Type const&) const;`
-
 ```c++
 template <typename RegTrait>
-void VME::Memory::set_field(RegTrait::Type const& mask, RegTrait::Type const& v) const;
+void VME::Memory::set_field(RegTrait::Type const& mask, RegTrait::Type const& v) const
 
 template <typename RegTrait>
-void VME::Memory::set_field(LockType const&, RegTrait::Type const& mask, RegTrait::Type const& v) const;
+void VME::Memory::set_field(LockType const&, RegTrait::Type const& mask, RegTrait::Type const& v) const
 ```
 
 Does a read and set to a location in memory specified by the register trait. Use the `VME::Register` template to define a register's traits. The location is read and modified with the value, `v`. The `mask` parameter specifies which bits can be modified. If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. Use of this method lets the compiler -- at compile time -- verify the entire access is within the memory space, the memory supports the data width, and whether writing is allowed.
@@ -157,30 +144,24 @@ mem.set<Reg>(lock, (mem.get<regC>(lock) & ~0xcc) | (0xcc & 0x77));
 
 ----
 
-### `template <typename T> T VME::Memory::unsafe_get(size_t) const;`
-### `template <typename T> T VME::Memory::unsafe_get(LockType const&, size_t) const;`
-
 ```c++
 template <typename T>
-T VME::Memory::unsafe_get(size_t offset) const;
+T VME::Memory::unsafe_get(size_t offset) const
 
 template <typename T>
-T VME::Memory::unsafe_get(LockType const&, size_t offset) const;
+T VME::Memory::unsafe_get(LockType const&, size_t offset) const
 ```
 
 Returns a value of type `T` from memory. If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. This method is "unsafe" because it doesn't check whether the location resides in the memory space or whether the hardware supports the size of the data access. Using this method will also require the use of one of the synchronization macros, `MEMORY_SYNC`, `INSTRUCTION_SYNC`, or `ALL_SYNC`, for correct operation.
 
 ----
 
-### `template <typename T> void VME::Memory::unsafe_set(size_t, T const&) const;`
-### `template <typename T> void VME::Memory::unsafe_set(LockType const&, size_t, T const&) const;`
-
 ```c++
 template <typename T>
-void VME::Memory::unsafe_set(size_t offset, T const& v) const;
+void VME::Memory::unsafe_set(size_t offset, T const& v) const
 
 template <typename T>
-void VME::Memory::unsafe_set(LockType const&, size_t offset, T const& v) const;
+void VME::Memory::unsafe_set(LockType const&, size_t offset, T const& v) const
 ```
 
 Sets a `T`-sized location in memory to the value, `v`. The offset into the memory space is given by the `offset` parameter. If the memory bank requires locking, this function requires an appropriate `LockType` to be passed to prove you have exclusive access to the hardware. This method is "unsafe" because it doesn't check whether the location resides in the memory space or whether the hardware supports the size of the data access. Using this method will also require the use of one of the synchronization macros, `MEMORY_SYNC`, `INSTRUCTION_SYNC`, or `ALL_SYNC`, for correct operation.
@@ -191,11 +172,11 @@ This template class allows a hardware register to be defined with certain "trait
 
 ## `VME::Register` API
 
-### `template <typename T, size_t, VME::ReadAccess, VME::WriteAcces> struct Register;`
+----
 
 ```c++
 template <typename T, size_t Offset, VME::ReadAccess RA, VME::WriteAcces WA>
-struct Register;
+struct Register
 ```
 
 This template is used to declare the traits of a hardware register. The template parameters determine the following:
@@ -235,11 +216,11 @@ The classes in this library generate code that properly protects us from the CPU
 
 This section covers the API that was used before v2.7. New code should try to use the latest API since the code is easier to read and has more compile-time validation.
 
-### `Memory::get<>(LockType const&, size_t)`
+----
 
 ```c++
 template <typename T>
-T get(LockType const& lock, size_t offset) const;
+T get(LockType const& lock, size_t offset) const
 ```
 
 Returns a value of type `T` from memory. The register offset is given by the function parameter `offset`. If the offset would result in access outside the memory space, this method will throw a `std::range_error` exception. This function requires a `LockType` to be passed to prove you have exclusive access to the hardware.
@@ -248,22 +229,18 @@ If the offset is known at compile-time, it is much more efficient to call `get<L
 
 ----
 
-### `Memory::set<>(LockType const&, T)`
-
 ```c++
 template <typename T, size_t offset>
-T set(LockType const& lock, T const value) const;
+T set(LockType const& lock, T const value) const
 ```
 
 Sets a register of type `T` to the value, `value`. The register offset is given by the template parameter `offset`. This function requires a `LockType` to be passed to prove you have exclusive access to the hardware.
 
 ----
 
-### `Memory::set<>(LockType const&, size_t, T)`
-
 ```c++
 template <typename T>
-T set(LockType const& lock, size_t offset, T const value) const;
+T set(LockType const& lock, size_t offset, T const value) const
 ```
 
 Sets a register of type `T` to the value, `value`. The register offset is given by the function parameter `offset`. If the offset would result in access outside the memory space, this method will throw a `std::range_error` exception. This function requires a `LockType` to be passed to prove you have exclusive access to the hardware.
@@ -275,31 +252,31 @@ If the offset is known at compile-time, it is much more efficient to call `get<L
 - There should be a way to incorporate DMA transfers in the API.
 - The constructor ought to do a `vxMemProbe()` to make sure the address range is usable.
 
-### Example
+## Example
 
 We define a class that uses A16-based hardware:
 
 ```c++
  1 using namespace vwpp::v2_7;
- 2 
+ 2
  3 class Card {
  4     Mutex mutex;
- 5 
+ 5
  6     typedef Mutex::PMLock<Card, &Card::mutex> LockType;
  7     typedef VME::Memory<VME::A16, VME::D16_D32, 0x100, LockType> HW;
- 8 
+ 8
  9     typedef VME::Register<uint32_t, 0xfc, VME::Read, VME::Write> regA;
 10     typedef VME::Register<uint16_t, 0x0, VME::Read, VME::NoWrite> regB;
-11 
+11
 12     HW hw;
-13 
+13
 14  public:
 15     Card(uint16_t const addr) : hw(addr) {}
-16 
+16
 17     inline uint16_t setReadHardware(uint32_t const v)
 18     {
 19         LockType lock(this);
-20 
+20
 21         hw.set<regA>(lock, v);
 22         return hw.get<regB>(lock);
 23     }
@@ -336,20 +313,20 @@ Examples given so far use a globally or locally defined instance of a memory spa
 
 ```c++
  1 using namespace vwpp::v2_7;
- 2 
+ 2
  3 template <typename L>
  4 class Card {
  5     typedef typename DetermineLock<L>::type LockType;
  6     typedef VME::Memory<VME::A16, VME::D16_D32, 0x100, LockType> HW;
- 7 
+ 7
  8     typedef VME::Register<uint32_t, 0xfc, VME::Read, VME::Write> regA;
  9     typedef VME::Register<uint16_t, 0x0, VME::Read, VME::NoWrite> regB;
-10 
+10
 11     HW hw;
-12 
+12
 13  public:
 14     Card(uint16_t const addr) : hw(addr) {}
-15 
+15
 16     inline uint16_t setReadHardware(LockType const& lock, uint32_t const v)
 17     {
 18         hw.template set<regA>(lock, v);
