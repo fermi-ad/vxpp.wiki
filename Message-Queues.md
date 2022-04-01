@@ -2,7 +2,7 @@ NOTE: Starting with v2.7, we introduced a nested, version namespace to enforce m
 
 ## The `VWPP::Queue` API
 
-This API consists of a C++ template class that wraps the message queue interface with type-safety. This class uses the VxWorks message queue primitives. Since VxWorks message queues copy data into internal memory, they don't follow C++ object semantics (e.g. copy constructors won't get called.) Due to this limitation, only primitive data types should be placed in the message queues. Primitive data types include scalars, pointers, and structures that don't define constructors, destructors, etc.
+This API consists of a C++ template class that wraps the message queue interface with type-safety. This class uses the VxWorks message queue primitives. Since VxWorks message queues copy data into internal memory, they don't follow C++ object semantics (i.e. copy constructors won't get called.) Due to this limitation, only primitive data types should be placed in the message queues. Primitive data types include scalars, pointers, and structures that don't define constructors, destructors, etc. The STL containers should be preferred over this class.
 
 ---
 
