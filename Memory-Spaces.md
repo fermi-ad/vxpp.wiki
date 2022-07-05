@@ -189,11 +189,13 @@ This template class allows a hardware register to be defined with certain "trait
 ----
 
 ```c++
-template <typename T, size_t Offset, VME::ReadAccess RA, VME::WriteAcces WA>
+template <VME::AddressSpace tag, typename T, size_t Offset, VME::ReadAccess RA, VME::WriteAccess WA>
 struct Register
 ```
 
 This template is used to declare the traits of a hardware register. The template parameters determine the following:
+
+- `AddressSpace tag` specifies in which address space the register resides.
 
 - `typename T` specifies the size of the register. The library has only been tested with `uint8_t`, `uint16_t`, and `uint32_t` types. Hardware registers that match other C++ types are unusual. Officially, behavior is undefined if you use a non-integral data type.
 
@@ -206,8 +208,8 @@ This template is used to declare the traits of a hardware register. The template
 As an example, let's say we have some hardware with two 16-bit registers. At offset 0, there's a read-only status register which, among other things, can tell us if there's something in a FIFO. At offset 2 is a 16-bit register which, when read, returns the oldest value in the FIFO. Since reading the FIFO removes the value, it's a destructive read so we need to use `DestructiveRead`. We should define the hardware registers as:
 
 ```c++
-typedef VME:Register<uint16_t, 0, Read, NoWrite> regStatus;
-typedef VME:Register<uint16_t, 0, DestructiveRead, NoWrite> regFifo;
+typedef VME:Register<A16, uint16_t, 0, Read, NoWrite> regStatus;
+typedef VME:Register<A16, uint16_t, 0, DestructiveRead, NoWrite> regFifo;
 ```
 
 Now we can write a loop that processes item in the FIFO until empty:
@@ -279,8 +281,8 @@ We define a class that uses A16-based hardware:
  6     typedef Mutex::PMLock<Card, &Card::mutex> LockType;
  7     typedef VME::Memory<VME::A16, VME::D16_D32, 0x100, LockType> HW;
  8
- 9     typedef VME::Register<uint32_t, 0xfc, VME::Read, VME::Write> regA;
-10     typedef VME::Register<uint16_t, 0x0, VME::Read, VME::NoWrite> regB;
+ 9     typedef VME::Register<VME::A16, uint32_t, 0xfc, VME::Read, VME::Write> regA;
+10     typedef VME::Register<VME::A16, uint16_t, 0x0, VME::Read, VME::NoWrite> regB;
 11
 12     HW hw;
 13
@@ -333,8 +335,8 @@ Examples given so far use a globally or locally defined instance of a memory spa
  5     typedef typename DetermineLock<L>::type LockType;
  6     typedef VME::Memory<VME::A16, VME::D16_D32, 0x100, LockType> HW;
  7
- 8     typedef VME::Register<uint32_t, 0xfc, VME::Read, VME::Write> regA;
- 9     typedef VME::Register<uint16_t, 0x0, VME::Read, VME::NoWrite> regB;
+ 8     typedef VME::Register<VME::A16, uint32_t, 0xfc, VME::Read, VME::Write> regA;
+ 9     typedef VME::Register<VME::A16, uint16_t, 0x0, VME::Read, VME::NoWrite> regB;
 10
 11     HW hw;
 12
@@ -363,8 +365,8 @@ As an example, suppose we have hardware with a status register (offset 0) indica
 ```c++
  1 Lock lock;
  2
- 3 typedef Register<uint16_t, 0, Read, NoWrite> regStatus;
- 4 typedef Register<uint16_t, 2, Read, NoWrite> regFifo;
+ 3 typedef Register<VME::A16, uint16_t, 0, Read, NoWrite> regStatus;
+ 4 typedef Register<VME::A16, uint16_t, 2, Read, NoWrite> regFifo;
  5
  6 while ((a16.get<regStatus>(lock) & 0x1) != 0) {
  7     uint16_t item = a16.get<regFifo>(lock);
@@ -381,8 +383,8 @@ The solution is to mark the FIFO register as `DestructiveRead`. This makes the t
 ```c++
  1 Lock lock;
  2
- 3 typedef Register<uint16_t, 0, Read, NoWrite> regStatus;
- 4 typedef Register<uint16_t, 2, DestructiveRead, NoWrite> regFifo;
+ 3 typedef Register<VME::A16, uint16_t, 0, Read, NoWrite> regStatus;
+ 4 typedef Register<VME::A16, uint16_t, 2, DestructiveRead, NoWrite> regFifo;
  5
  6 while ((a16.get<regStatus>(lock) & 0x1) != 0) {
  7     uint16_t item = a16.get<regFifo>(lock);
