@@ -69,6 +69,22 @@ If you want to prevent code that takes a reference to your lock from unlocking i
 ### Constructor
 
 ```c++
+Mutex::LockWithInt<mtx>(int = WAIT_FOREVER)
+```
+
+The purpose of the `Mutex::LockWithInt<>` class is to claim ownership of a mutex and disable interrupts for the duration of the lock's life. This lock is used to serial access to a resource between multiple tasks *and* interrupt handlers. The constructor takes an optional integer specifying the timeout value (in milliseconds). If a timeout occurs, a `VWPP::timeout_error` exception is thrown[^1]. If no timeout value is provided, the task will block until the mutex is available.
+
+The template parameter, `mtx`, specifies the only mutex that this lock can acquire. The C++ conditions of using an address for a template parameter require that the mutex be of global scope.
+
+Two typecast operators are defined allowing these locks to be passed to functions requiring `const VWPP::Mutex::Lock<>` or `const VWPP:IntLock` references.
+
+Locks of this type can't be unlocked using `VWPP::Mutex::Unlock<>`.
+
+---
+
+### Constructor
+
+```c++
 VWPP::MinAbsPriority<unsigned Prio>()
 ```
 
@@ -105,6 +121,41 @@ class Object
 ```
 
 It's disappointing that there needs to be two, uniquely named templates to handle locks. If anyone is able to find a way to support mutexes in objects using partial specialization of the `VWPP::Mutex::Lock` template, I'd be very grateful!
+
+---
+
+### Constructor
+
+```c++
+Mutex::PMLockWithInt<>(T* obj, int = WAIT_FOREVER)
+```
+
+`Mutex::PMLockWithInt<>` is a form of lock similar to `Mutex::LockWithInt<>` except it manages acquisition of mutexes contained in an object. The first parameter of the lock's constructor is a pointer to the object. In most cases, the programmer will specify `this`. The second parameter is an optional integer specifying the timeout value (in milliseconds). If a timeout occurs, a `VWPP::timeout_error` exception is thrown[^1]. If no timeout value is provided, the task will block until the mutex is available.
+
+The first template parameter, `T`, specifies the class of the target object. The second parameter is a pointer-to-member whose target is a `Mutex`. You can make the code clearer using a `typedef` as shown below.
+
+```c++
+class Object
+{
+ private:
+    VWPP::Mutex mtx;
+
+    typedef VWPP::Mutex::PMLockWithInt<Object, &Object::mtx> ObjLock;
+
+ public:
+    void f()
+    {
+        ObjLock lock(this);
+
+        // Object's mutex is acquired, and interrupts are disabled,
+        // until the end of the method.
+    }
+}
+```
+
+Two typecast operators are defined allowing these locks to be passed to functions requiring `const VWPP::Mutex::PMLock<>` or `const VWPP:IntLock` references.
+
+Locks of this type can't be unlocked using `VWPP::Mutex::PMUnlock<>`.
 
 ---
 
